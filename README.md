@@ -55,7 +55,7 @@ $ repeat    # until it ships
 
 | Project | What it is |
 | --- | --- |
-| [**portfolio**](https://github.com/danilalutsai/portfolio) | My first real project, built with Vue |
+| [**portfolio**](https://github.com/danilalutsai/danilalutsai.github.io) | My first real project, built with Vue |
 | [**nvim-config**](https://github.com/danilalutsai/nvim-config) | My personal Neovim setup, written in Lua |
 
 <div align="center">

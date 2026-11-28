@@ -1,24 +1,30 @@
-"""Generate neofetch-style profile cards (dark + light) for the GitHub README.
+"""Generate the README cards (dark + light) as SVG:
 
-Edit the `rows` list below, then run from the repo root:
+  assets/{dark,light}_mode.svg  neofetch-style profile card (ASCII avatar + info)
+  assets/ai_{dark,light}.svg    "AI engineering" text card + Vim quote
+
+Edit `rows` / `AI_*` below, then run from the repo root:
     python3 scripts/generate_cards.py
 
-JetBrains Mono Nerd Font is subset and embedded into the SVG (GitHub cannot load
-external fonts inside images). Needs `pip install fonttools brotli` and the font
-installed in ~/Library/Fonts; otherwise it falls back to the system monospace.
+GitHub cannot use custom fonts in Markdown or load external fonts inside images,
+so JetBrains Mono Nerd Font is subset and embedded into each SVG. Needs
+`pip install fonttools brotli` and the font installed in ~/Library/Fonts;
+otherwise it falls back to the system monospace.
 """
 import base64
 import io
+import textwrap
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
-ascii_path, out_dir = ROOT / 'assets/avatar-ascii.txt', ROOT / 'assets'
-ascii_lines = open(ascii_path).read().rstrip('\n').split('\n')
+OUT_DIR = ROOT / 'assets'
+ascii_lines = (OUT_DIR / 'avatar-ascii.txt').read_text().rstrip('\n').split('\n')
 
-WIDTH = 56  # characters in the info column
+WIDTH = 56  # characters in the profile info column
 
-# (kind, ...) rows for the info column
+# Profile info column. ('kv', key, value) is a dotted line; ('wrap', key, text)
+# puts the key on its own line and wraps the text underneath.
 rows = [
     ('title', 'danila@lutsai'),
     ('blank',),
@@ -30,32 +36,59 @@ rows = [
     ('kv', 'Terminal', 'Ghostty'),
     ('kv', 'Copilot', 'Claude Code'),
     ('blank',),
-    ('kv', 'Languages.Main', 'TypeScript, JavaScript'),
-    ('kv', 'Languages.Config', 'Lua, Bash'),
-    ('kv', 'Framework', 'Vue'),
+    ('kv', 'Languages.Main', 'TypeScript'),
+    ('kv', 'Languages.Config', 'Lua'),
+    ('kv', 'Framework', 'Vue (TS)'),
     ('kv', 'Runtime', 'Node.js'),
     ('blank',),
     ('section', 'About'),
     ('kv', 'Age', '28'),
     ('kv', 'Level', 'Junior, frontend + full stack'),
-    ('kv', 'Education', 'self-taught, no CS diploma'),
-    ('kv', 'Learned.From', 'courses, docs, practice'),
+    ('wrap', 'Education',
+     "Self-taught developer. I learned programming on my own through online "
+     "resources. I recently discovered that I'm obsessed with programming, and "
+     "now I can't stop learning about the tech industry as a whole."),
+    ('wrap', 'Learned.From',
+     "Most of my learning comes from tons of courses on YouTube and Udemy, plus "
+     "hundreds of solved problems on LeetCode and Codewars. I've also built my "
+     "own projects, both with and without AI tools."),
     ('blank',),
     ('section', 'Contact'),
     ('kv', 'GitHub', 'github.com/danilalutsai'),
 ]
 
+AI_TITLE = 'AI engineering, not vibe coding'
+AI_INTRO = ('Vibe coding is prompting until something runs. AI engineering is treating the '
+            'model as a powerful but fallible teammate and staying accountable for every '
+            'line that ships:')
+AI_POINTS = [
+    ('Context over prompts', 'I give the agent the right files, conventions, and constraints '
+                             'so it solves the actual problem, not a guessed one.'),
+    ('Plan, then build', 'work gets broken into small, verifiable steps instead of one giant '
+                         '"make it work" request.'),
+    ('Review everything', 'I read every diff, run it, and test it. AI writes faster; '
+                          'I decide what is correct.'),
+    ('Shape the tools', 'I customize my agent setup with instructions, skills, and hooks '
+                        'so it fits how I work.'),
+]
+AI_RESULT = ('The result: I move faster and keep the code something I understand and '
+             'can maintain.')
+QUOTE = "Yes, I know how to exit Vim. I just don't want to."
+
 THEMES = {
     'dark': dict(bg='#0d1117', border='#30363d', ascii='#8b949e', title='#c792ea',
-                 key='#42b883', value='#e6edf3', dots='#3d444d', rule='#3d444d'),
+                 key='#42b883', value='#e6edf3', dots='#3d444d', rule='#3d444d', muted='#8b949e'),
     'light': dict(bg='#ffffff', border='#d0d7de', ascii='#6e7781', title='#8250df',
-                  key='#1a7f55', value='#1f2328', dots='#c8d1da', rule='#d0d7de'),
+                  key='#1a7f55', value='#1f2328', dots='#c8d1da', rule='#d0d7de', muted='#59636e'),
 }
 
 FONT_DIR = Path.home() / 'Library/Fonts'
 FONT_FAMILY = 'JBMono'
-FONT_FILES = {400: 'JetBrainsMonoNLNerdFontMono-Regular.ttf',
-              700: 'JetBrainsMonoNLNerdFontMono-Bold.ttf'}
+FONT_FILES = {('normal', 400): 'JetBrainsMonoNLNerdFontMono-Regular.ttf',
+              ('normal', 700): 'JetBrainsMonoNLNerdFontMono-Bold.ttf',
+              ('italic', 400): 'JetBrainsMonoNLNerdFontMono-Italic.ttf'}
+FONT_STACK = (f"{FONT_FAMILY}, ui-monospace, SFMono-Regular, Menlo, Consolas, "
+              f"'Liberation Mono', monospace")
 
 
 def font_face_css(text):
@@ -67,7 +100,7 @@ def font_face_css(text):
         print('fonttools not installed: using system monospace')
         return ''
     rules = []
-    for weight, name in FONT_FILES.items():
+    for (style, weight), name in FONT_FILES.items():
         path = FONT_DIR / name
         if not path.exists():
             print(f'{path} missing: using system monospace')
@@ -83,74 +116,126 @@ def font_face_css(text):
         font.flavor = 'woff2'
         font.save(buf)
         data = base64.b64encode(buf.getvalue()).decode()
-        rules.append(f"@font-face{{font-family:'{FONT_FAMILY}';font-weight:{weight};"
+        rules.append(f"@font-face{{font-family:'{FONT_FAMILY}';font-style:{style};font-weight:{weight};"
                      f"src:url(data:font/woff2;base64,{data}) format('woff2')}}")
     return '\n'.join(rules)
 
 
+def style_block(c, font_css):
+    return ['<style>', font_css,
+            f'.a{{fill:{c["ascii"]}}} .t{{fill:{c["title"]};font-weight:700}} '
+            f'.k{{fill:{c["key"]};font-weight:700}} .v{{fill:{c["value"]}}} .d{{fill:{c["dots"]}}} '
+            f'.r{{fill:{c["rule"]}}} .q{{fill:{c["muted"]};font-style:italic}}',
+            'text{white-space:pre}', '</style>']
+
+
+def svg_open(w, h, c, font_css):
+    return [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+            f'viewBox="0 0 {w} {h}" font-family="{FONT_STACK}">',
+            *style_block(c, font_css),
+            f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" '
+            f'fill="{c["bg"]}" stroke="{c["border"]}"/>']
+
+
+def text_block(lines, x, y, size, lh):
+    """lines: list of [(css class, text), ...] spans per line."""
+    out = [f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" xml:space="preserve">']
+    for i, spans in enumerate(lines):
+        body = ''.join(f'<tspan class="{cls}">{escape(t)}</tspan>' for cls, t in spans)
+        out.append(f'<tspan x="{x:.1f}" dy="{0 if i == 0 else lh}">{body or " "}</tspan>')
+    out.append('</text>')
+    return out
+
+
+def heading(label, width):
+    return [('t', label), ('r', ' ' + '─' * (width - len(label) - 1))]
+
+
+# ---------------------------------------------------------------- profile card
+
+def info_lines(row):
+    kind = row[0]
+    if kind == 'blank':
+        return [[]]
+    if kind == 'title':
+        return [heading(row[1], WIDTH)]
+    if kind == 'section':
+        return [heading('— ' + row[1], WIDTH)]
+    if kind == 'wrap':
+        body = textwrap.wrap(row[2], WIDTH - 2)
+        return [[('k', row[1] + ':')]] + [[('v', '  ' + l)] for l in body]
+    key, value = row[1] + ':', row[2]
+    dots = WIDTH - len(key) - len(value) - 2
+    assert dots >= 2, f'{key} {value} too long: use a "wrap" row'
+    return [[('k', key), ('d', ' ' + '.' * dots + ' '), ('v', value)]]
+
+
+info = [line for row in rows for line in info_lines(row)]
 ASCII_FS, ASCII_LH = 10.5, 12.4
 INFO_FS, INFO_LH = 14, 20
 PAD = 30
 ASCII_W = max(len(l) for l in ascii_lines) * ASCII_FS * 0.6
 INFO_X = PAD + ASCII_W + 36
-INFO_W = WIDTH * INFO_FS * 0.6
-W = round(INFO_X + INFO_W + PAD)
-ascii_h = len(ascii_lines) * ASCII_LH
-info_h = len(rows) * INFO_LH
+W = round(INFO_X + WIDTH * INFO_FS * 0.6 + PAD)
+ascii_h, info_h = len(ascii_lines) * ASCII_LH, len(info) * INFO_LH
 H = round(max(ascii_h, info_h) + 2 * PAD)
+RAMP = '.:-=+*#%@'
 
 
-def info_line(row):
-    """Return list of (css class, text) spans that together are WIDTH chars."""
-    kind = row[0]
-    if kind == 'blank':
-        return []
-    if kind in ('title', 'section'):
-        label = row[1] if kind == 'title' else '— ' + row[1]
-        rule = ' ' + '─' * (WIDTH - len(label) - 1)
-        return [('t', label), ('r', rule)]
-    key, value = row[1] + ':', row[2]
-    dots = WIDTH - len(key) - len(value) - 2
-    assert dots >= 2, f'{key} {value} too long'
-    return [('k', key), ('d', ' ' + '.' * dots + ' '), ('v', value)]
-
-
-ramp = '.:-=+*#%@'
-all_text = ''.join(ascii_lines) + ramp + ''.join(t for r in rows for _, t in info_line(r))
-FONT_CSS = font_face_css(all_text)
-
-
-def build(theme):
+def build_profile(theme, font_css):
     c = THEMES[theme]
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-           f'font-family="{FONT_FAMILY}, ui-monospace, SFMono-Regular, Menlo, Consolas, \'Liberation Mono\', monospace">',
-           '<style>',
-           FONT_CSS,
-           '.t,.k{font-weight:700}',
-           f'.a{{fill:{c["ascii"]}}} .t{{fill:{c["title"]}}} .k{{fill:{c["key"]}}} '
-           f'.v{{fill:{c["value"]}}} .d{{fill:{c["dots"]}}} .r{{fill:{c["rule"]}}}',
-           'text{white-space:pre}',
-           '</style>',
-           f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="12" fill="{c["bg"]}" stroke="{c["border"]}"/>']
-    ay = (H - ascii_h) / 2 + ASCII_LH * 0.8
-    out.append(f'<text class="a" x="{PAD}" y="{ay:.1f}" font-size="{ASCII_FS}" xml:space="preserve">')
+    out = svg_open(W, H, c, font_css)
     lines = ascii_lines
     if theme == 'light':  # dark text on light bg: invert density so it is not a negative
-        inv = {ch: ramp[len(ramp) - 1 - i] for i, ch in enumerate(ramp)}
+        inv = {ch: RAMP[len(RAMP) - 1 - i] for i, ch in enumerate(RAMP)}
         lines = [''.join(inv.get(ch, ch) for ch in l) for l in lines]
-    for i, line in enumerate(lines):
-        out.append(f'<tspan x="{PAD}" dy="{0 if i == 0 else ASCII_LH}">{escape(line) or " "}</tspan>')
-    out.append('</text>')
+    ay = (H - ascii_h) / 2 + ASCII_LH * 0.8
+    out += text_block([[('a', l)] for l in lines], PAD, ay, ASCII_FS, ASCII_LH)
     iy = (H - info_h) / 2 + INFO_LH * 0.75
-    out.append(f'<text x="{INFO_X:.1f}" y="{iy:.1f}" font-size="{INFO_FS}" xml:space="preserve">')
-    for i, row in enumerate(rows):
-        spans = ''.join(f'<tspan class="{cls}">{escape(t)}</tspan>' for cls, t in info_line(row))
-        out.append(f'<tspan x="{INFO_X:.1f}" dy="{0 if i == 0 else INFO_LH}">{spans or " "}</tspan>')
-    out.append('</text></svg>')
+    out += text_block(info, INFO_X, iy, INFO_FS, INFO_LH)
+    out.append('</svg>')
     return '\n'.join(out) + '\n'
 
 
+# --------------------------------------------------------------------- AI card
+
+AI_WIDTH = int((W - 2 * PAD) / (INFO_FS * 0.6))  # characters per line, same card width
+
+
+def ai_lines():
+    lines = [heading(AI_TITLE, AI_WIDTH), []]
+    lines += [[('v', l)] for l in textwrap.wrap(AI_INTRO, AI_WIDTH)]
+    lines.append([])
+    for key, text in AI_POINTS:
+        prefix = f'• {key}:'
+        wrapped = textwrap.wrap(f'{prefix} {text}', AI_WIDTH, subsequent_indent='  ')
+        lines.append([('k', prefix), ('v', wrapped[0][len(prefix):])])
+        lines += [[('v', l)] for l in wrapped[1:]]
+    lines.append([])
+    lines += [[('v', l)] for l in textwrap.wrap(AI_RESULT, AI_WIDTH)]
+    return lines
+
+
+AI = ai_lines()
+QUOTE_GAP = 2 * INFO_LH  # space between the text and the quote
+AI_H = round(2 * PAD + len(AI) * INFO_LH + QUOTE_GAP + INFO_LH)
+
+
+def build_ai(theme, font_css):
+    c = THEMES[theme]
+    out = svg_open(W, AI_H, c, font_css)
+    y = PAD + INFO_LH * 0.75
+    out += text_block(AI, PAD, y, INFO_FS, INFO_LH)
+    qy = y + len(AI) * INFO_LH + QUOTE_GAP
+    out.append(f'<text x="{W / 2}" y="{qy:.1f}" text-anchor="middle" font-size="{INFO_FS}" '
+               f'class="q">{escape(QUOTE)}</text>')
+    out.append('</svg>')
+    return '\n'.join(out) + '\n'
+
+
+all_text = ''.join(ascii_lines) + RAMP + ''.join(t for l in info + AI for _, t in l) + QUOTE
+FONT_CSS = font_face_css(all_text)
 for theme in THEMES:
-    with open(f'{out_dir}/{theme}_mode.svg', 'w') as f:
-        f.write(build(theme))
-print(f'wrote {out_dir}/dark_mode.svg and light_mode.svg ({W}x{H})')
+    (OUT_DIR / f'{theme}_mode.svg').write_text(build_profile(theme, FONT_CSS))
+    (OUT_DIR / f'ai_{theme}.svg').write_text(build_ai(theme, FONT_CSS))
+print(f'wrote profile cards ({W}x{H}) and AI cards ({W}x{AI_H}) to {OUT_DIR}')

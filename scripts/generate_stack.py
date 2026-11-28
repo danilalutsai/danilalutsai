@@ -18,7 +18,7 @@ TILE_BG = '#242938'
 ICONS = [
     'js', 'ts', 'vue',
     ('custom', 'vuedotjs', '#4FC08D', 'Router', 'Vue Router'),
-    'html', 'css', 'tailwind', 'nodejs',
+    'html', 'css', 'tailwind', 'nodejs', 'bun',
     ('custom', 'zod', '#3E67B1', None, 'Zod'),
     ('custom', 'gsap', '#0AE448', None, 'GSAP'),
     'git', 'github', 'linux', 'bash', 'neovim', 'lua',

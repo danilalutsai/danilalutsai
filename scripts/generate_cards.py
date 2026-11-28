@@ -66,10 +66,12 @@ AI_POINTS = [
                              'so it solves the actual problem, not a guessed one.'),
     ('Plan, then build', 'work gets broken into small, verifiable steps instead of one giant '
                          '"make it work" request.'),
-    ('Review everything', 'I read every diff, run it, and test it. AI writes faster; '
-                          'I decide what is correct.'),
-    ('Shape the tools', 'I customize my agent setup with instructions, skills, and hooks '
-                        'so it fits how I work.'),
+    ('Review everything', 'I read the most important code myself, especially where a human '
+                          'brain is 100% needed and decisions have to be made. When a decision '
+                          'comes up, I solve it myself or together with the agent. AI writes '
+                          'faster; I decide what is correct.'),
+    ('Shape the tools', 'I customize my agent setup with instructions, skills, and hooks, '
+                        'globally or per project, so it fits exactly how I work.'),
 ]
 AI_RESULT = ('The result: I move faster and keep the code something I understand and '
              'can maintain.')

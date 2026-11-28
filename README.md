@@ -23,7 +23,7 @@ The result: I move faster *and* keep the code something I understand and can mai
 
 | Project | What it is |
 | --- | --- |
-| [**portfolio**](https://github.com/danilalutsai/portfolio) | My first real project, built with Vue |
+| [**portfolio**](https://github.com/danilalutsai/danilalutsai.github.io) | My first real project, built with Vue |
 | [**nvim-config**](https://github.com/danilalutsai/nvim-config) | My personal Neovim setup, written in Lua |
 
 <p align="center"><i>Yes, I know how to exit Vim. I just don't want to.</i></p>

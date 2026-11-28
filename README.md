@@ -1,55 +1,23 @@
-<div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:35495e,100:42b883&height=190&section=header&text=Danila%20Lutsai&fontColor=ffffff&fontSize=52&fontAlignY=36&desc=Frontend-focused%20Software%20Engineer&descSize=20&descAlignY=58" alt="Danila Lutsai - Frontend-focused Software Engineer" width="100%" />
-
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=20&duration=3000&pause=800&color=42B883&center=true&vCenter=true&width=620&lines=Building+web+apps+with+Vue+and+TypeScript;Self-taught+and+self-driven;Living+in+the+terminal;No+VS+Code.+Straight+into+Neovim." alt="Building web apps with Vue and TypeScript. Self-taught and self-driven. Living in the terminal." />
-
-📍 Tallinn, Estonia
-
-</div>
-
-## 👋 About me
-
-I'm a 28-year-old junior software engineer who focuses on the frontend, with enough backend knowledge to work across the full stack.
-
-I'm **self-taught**: no computer science diploma, just curiosity, courses, documentation, and a lot of practice. My engineering journey began in **June 2026**, and I've been building and shipping code ever since.
-
-## 🛠️ Tech stack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark_mode.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/light_mode.svg" />
+  <img src="assets/dark_mode.svg" alt="Danila Lutsai: Frontend-focused Software Engineer in Tallinn, Estonia. TypeScript, JavaScript, Vue, Node.js. Neovim, Ghostty, Claude Code. 28, self-taught, shipping code since June 2026." width="100%" />
+</picture>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=js,ts,vue,html,css,nodejs,git,github,neovim,bash,lua&theme=dark" alt="JavaScript, TypeScript, Vue, HTML, CSS, Node.js, Git, GitHub, Neovim, Bash, Lua" />
+  <img src="assets/stack.svg" alt="JavaScript, TypeScript, Vue, Vue Router, HTML, CSS, Tailwind CSS, Node.js, Zod, GSAP, Git, GitHub, Linux, Bash, Neovim, Lua, Claude Code" width="400" />
 </p>
 
-JavaScript and TypeScript are my main languages, and Vue is my framework of choice. To make apps more interactive, useful, and polished, I also reach for:
+## AI engineering, not vibe coding
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Pinia-ffd859?style=for-the-badge&logo=pinia&logoColor=black" alt="Pinia" />
-  <img src="https://img.shields.io/badge/Vue_Router-42b883?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue Router" />
-  <img src="https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white" alt="Zod" />
-  <img src="https://img.shields.io/badge/GSAP-0AE448?style=for-the-badge&logo=greensock&logoColor=black" alt="GSAP" />
-</p>
+Vibe coding is prompting until something runs. AI engineering is treating the model as a powerful but fallible teammate and staying accountable for every line that ships:
 
-## 🤖 AI
+- **Context over prompts**: I give the agent the right files, conventions, and constraints so it solves the actual problem, not a guessed one.
+- **Plan, then build**: work gets broken into small, verifiable steps instead of one giant "make it work" request.
+- **Review everything**: I read every diff, run it, and test it. AI writes faster; I decide what is correct.
+- **Shape the tools**: I customize my agent setup with instructions, skills, and hooks so it fits how I work.
 
-I follow AI closely and have completed many courses on it. I use it as a real force multiplier at work: to explore ideas, move faster, and raise the quality of what I ship.
-
-## ⌨️ My workflow
-
-I started with Neovim from day one. No VS Code for me: I jumped straight into the fire, and now I can't imagine programming any other way.
-
-```bash
-$ nvim      # write the code
-$ git       # keep it safe
-$ claude    # think it through with Claude Code
-$ repeat    # until it ships
-```
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Neovim-57A143?style=for-the-badge&logo=neovim&logoColor=white" alt="Neovim" />
-  <img src="https://img.shields.io/badge/Terminal-1a1b26?style=for-the-badge&logo=gnometerminal&logoColor=white" alt="Terminal" />
-  <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git" />
-  <img src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude Code" />
-</p>
+The result: I move faster *and* keep the code something I understand and can maintain.
 
 ## 📌 Take a look
 
@@ -58,10 +26,4 @@ $ repeat    # until it ships
 | [**portfolio**](https://github.com/danilalutsai/portfolio) | My first real project, built with Vue |
 | [**nvim-config**](https://github.com/danilalutsai/nvim-config) | My personal Neovim setup, written in Lua |
 
-<div align="center">
-
-*Yes, I know how to exit Vim. I just don't want to.*
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:42b883,100:35495e&height=100&section=footer" alt="" width="100%" />
-
-</div>
+<p align="center"><i>Yes, I know how to exit Vim. I just don't want to.</i></p>
